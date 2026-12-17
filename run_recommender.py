@@ -1,6 +1,7 @@
 import pandas as pd
 import joblib
 import math
+import random
 import time
 from matrix_manipulation import create_subsample, merge_matrices
 from ml_models import fine_tunning
@@ -46,6 +47,10 @@ def run_recommender(dataframe, n_rec, mcdm_method, weights, cost_benefit, theta,
     indexes = list(df_var.index)
 
     for exc in (range(n_executions)):
+        # KMeans and the recommendation strategies use the global generators
+        seed = SEED + exc
+        random.seed(seed)
+        np.random.seed(seed)
         rank_aleatory = indexes.copy()
         rank_aleatory.reverse()
         print("*" * 100)
@@ -95,7 +100,7 @@ def run_recommender(dataframe, n_rec, mcdm_method, weights, cost_benefit, theta,
             if temp_error > epsilon:
             # if len(Q) == n_rec:
                 start_fine_tunning = time.time()
-                tuned_model = fine_tunning(X_train, y_train, algorithm=ml_method)
+                tuned_model = fine_tunning(X_train, y_train, algorithm=ml_method, seed=seed)
                 print("Time to fine tunning: %s seconds" % (time.time() - start_fine_tunning))
                 tuned_model.fit(X_train, y_train)
                 joblib.dump(tuned_model, "experiments/tanabe_ishibuchi/re243/tunned_models/" + path_to_save + '__exec_' + str(exc) +'.gz')

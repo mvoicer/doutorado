@@ -16,6 +16,6 @@ results = run_recommender(dataframe='NSGAIII_GPD04_M3',
                           iota='kmeans',                                # rand, kmeans, agglomerative
                           zeta='euclidean',                             # cosine, euclidean, manhattan
                           ml_method='rf',                               # gbr, rf
-                          date='10102022',
+                          date='baseline_gpd04_m3',
                           n_executions=4,                               # 4 runs per experiment, as in the paper
-                          total_samples_per_rec=100)                    # 19 iterations with n_rec=5
+                          total_samples_per_rec=55)                     # 10 iterations with n_rec=5

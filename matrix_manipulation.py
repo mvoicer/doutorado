@@ -14,15 +14,16 @@ def create_subsample(df_var, df_pref, nobj, index):
     Returns:
         dataframe used as input for ML methods. Concatenation of the decision variables and preferences (target)
     """
-    sub_df = pd.DataFrame(np.zeros((len(index), df_var.shape[1] * 2 + nobj)))
-    cont = 0
-    for i in index:
-        for j in index:
-            if i != j:
-                sub_df.loc[cont] = pd.concat([df_var.loc[i], df_var.loc[j], df_pref.loc[i, j]], axis=0, ignore_index=True)
-            else:
-                continue
-            cont += 1
+    # All ordered pairs (i, j), i != j, with i in the outer loop. Labels are positions (0..n-1).
+    index = np.asarray(index)
+    i = np.repeat(index, len(index))
+    j = np.tile(index, len(index))
+    i, j = i[i != j], j[i != j]
+
+    # df_pref holds one n x n block per objective, side by side
+    var, pref, n = df_var.to_numpy(), df_pref.to_numpy(), df_pref.shape[0]
+    targets = [pref[i, j + k * n] for k in range(nobj)]
+    sub_df = pd.DataFrame(np.column_stack([var[i], var[j]] + targets))
     X = sub_df.iloc[:, :-nobj]
     y = sub_df.iloc[:, -nobj:]
     return X, y
