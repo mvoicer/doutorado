@@ -1,4 +1,10 @@
+import os
+
 from run_recommender import run_recommender
+
+# Pastas fixas usadas por run_recommender.py para salvar modelos e resultados
+for folder in ('tunned_models', 'results'):
+    os.makedirs('experiments/tanabe_ishibuchi/re243/' + folder, exist_ok=True)
 
 
 results = run_recommender(dataframe='NSGAIII_GPD04_M3',
@@ -6,11 +12,10 @@ results = run_recommender(dataframe='NSGAIII_GPD04_M3',
                           mcdm_method='AHP',                            # AHP
                           weights=None,
                           cost_benefit=None,
-                          percent_random=0.5,                           # {0-1}% float.
-                          initial_recomm='cluster',                     # rand, kmeans, agglomerative
-                          similarity_measure='euclidean',               # cosine, euclidean, manhattan
+                          theta=0.5,                                    # {0-1}% float.
+                          iota='kmeans',                                # rand, kmeans, agglomerative
+                          zeta='euclidean',                             # cosine, euclidean, manhattan
                           ml_method='rf',                               # gbr, rf
                           date='10102022',
-                          n_executions = n_executions,
-                          total_samples_per_rec = total_samples_per_red,
-                          CV = CV)
+                          n_executions=4,                               # 4 runs per experiment, as in the paper
+                          total_samples_per_rec=100)                    # 19 iterations with n_rec=5
